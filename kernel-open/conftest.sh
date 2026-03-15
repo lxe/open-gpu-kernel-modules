@@ -5000,6 +5000,39 @@ compile_test() {
         ;;
 
 
+        dev_pagemap_ops_has_folio_free)
+            #
+            # Determine if dev_pagemap_ops has folio_free instead of page_free.
+            #
+            # Changed by commit 56c0407bdd22 ("memremap: rename
+            # dev_pagemap_ops->page_free to dev_pagemap_ops->folio_free")
+            # in v6.19.
+            #
+            CODE="
+            #include <linux/memremap.h>
+            int conftest_dev_pagemap_ops_has_folio_free(void) {
+                return offsetof(struct dev_pagemap_ops, folio_free);
+            }"
+
+            compile_check_conftest "$CODE" "NV_DEV_PAGEMAP_OPS_HAS_FOLIO_FREE" "" "types"
+        ;;
+
+        zone_device_page_init_has_order_arg)
+            #
+            # Determine if zone_device_page_init takes an order argument.
+            #
+            # Changed by commit 019b7d0fd356 ("memremap: take an "order"
+            # argument to zone_device_page_init()") in v6.19.
+            #
+            CODE="
+            #include <linux/memremap.h>
+            void conftest_zone_device_page_init_has_order_arg(void) {
+                zone_device_page_init((struct page *)NULL, 0);
+            }"
+
+            compile_check_conftest "$CODE" "NV_ZONE_DEVICE_PAGE_INIT_HAS_ORDER_ARG" "" "types"
+        ;;
+
         # When adding a new conftest entry, please use the correct format for
         # specifying the relevant upstream Linux kernel commit.  Please
         # avoid specifying -rc kernels, and only use SHAs that actually exist
